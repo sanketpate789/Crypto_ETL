@@ -1,7 +1,9 @@
 import pandas as pd 
 from logger import get_logger
-from config import SAVE_PROCESSED
+from config import SAVE_PROCESSED, USE_S3, S3_BUCKET_NAME, S3_PROCESSED_PREFIX 
 import os
+# Import our helper
+from utils.s3_utils import upload_to_s3
 
 def transform_crypto(file_path2, symbol):
     logger = get_logger()
@@ -25,6 +27,16 @@ def transform_crypto(file_path2, symbol):
                chunk.to_csv(processed_file_path,mode="a",header=first_chunk,index=False)
                first_chunk=False
            yield chunk
+        # --- S3 UPLOAD (AFTER LOOP FINISHES) ---
+       if USE_S3 and SAVE_PROCESSED:
+            s3_key = f"{S3_PROCESSED_PREFIX}{safe_symbol}_processed.csv"
+            success = upload_to_s3(processed_file_path, s3_key, S3_BUCKET_NAME)
+            if success:
+                logger.info(f"S3: Processed data for {symbol} uploaded to Silver layer.")
+            else:
+                logger.warning(f"S3: Processed upload failed for {symbol}.")
+
+         
        logger.info(f"Transform complete for {symbol}")               
     except Exception as e:
         logger.error(f"an exception occured while fetching the data {e}")

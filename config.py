@@ -27,4 +27,9 @@ MAIL_FROM_ADDRESS=os.getenv("MAIL_FROM_ADDRESS")
 MAIL_TO_ADDRESS = os.getenv("MAIL_TO_ADDRESS")
 PIPELINE_NAME  = "Crypto ETL Pipeline"
 
+# S3 Configuration
+S3_BUCKET_NAME = os.getenv('S3_BUCKET_NAME')
+S3_RAW_PREFIX = "raw/"
+S3_PROCESSED_PREFIX = "processed/"
+USE_S3 = True   
 

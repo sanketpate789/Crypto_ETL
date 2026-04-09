@@ -1,9 +1,10 @@
 import requests
 import json
 import os
-from config import API_KEY,BASE_URL,OUTPUT_SIZE,TIME_INTERVAL
+from config import API_KEY,BASE_URL,OUTPUT_SIZE,TIME_INTERVAL,USE_S3,S3_BUCKET_NAME,S3_RAW_PREFIX
 from logger import get_logger
 import ijson
+from utils.s3_utils import upload_to_s3
 
 def fetch_crypto(symbol):
     safe_symbol = symbol.replace("/", "_")
@@ -43,6 +44,15 @@ def fetch_crypto(symbol):
                 count+=1
                         
        logger.info(f"Converted {count} record to jsonl for {symbol}")      
+       
+       if USE_S3:
+           s3_key = f"{S3_RAW_PREFIX}{safe_symbol}_raw.jsonl"
+           success = upload_to_s3(file_path2, s3_key, S3_BUCKET_NAME)
+           if success:
+                logger.info(f"S3: Raw data for {symbol} backed up to cloud.")
+           else:
+                logger.warning(f"S3: Backup failed for {symbol}, but local file exists.") 
+       
                                        
     except requests.exceptions.HTTPError as e:
           logger.error(f"HTTP error while Fetching {symbol}: {e}")

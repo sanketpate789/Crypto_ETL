@@ -9,25 +9,36 @@ logger = get_logger()
 
 def run_pipeline():
     logger.info("Pipeline started")
-    conn = get_connection()
-    create_table(conn)
+    conn = None
     
-    for symbol in COINS:
-        file_path=fetch_crypto(symbol)
-        if file_path is None:
-            logger.warning(f"Skipping {symbol} — fetch failed")
-            continue
-            
-        for chunk in transform_crypto(file_path,symbol):
-            load_chunk(chunk,conn)
+    try:
+        conn = get_connection()
+        create_table(conn)
         
-    conn.close()
-    logger.info("Pipeline completed successfully")
-    
+        for symbol in COINS:
+            try:
+                logger.info(f"Processing {symbol}")
+                
+                file_path = fetch_crypto(symbol)
+                if file_path is None:
+                    continue
+                
+                for chunk in transform_crypto(file_path, symbol):
+                    load_chunk(chunk, conn)
+                
+                logger.info(f"Finished {symbol}")
+
+            except Exception as coin_err:
+                logger.error(f"Error processing {symbol}: {coin_err}")
+                continue
+
+    except Exception as e:
+        logger.critical(f"Pipeline crashed: {e}")
+        send_alert(str(e))
+    finally:
+        if conn:
+            conn.close()
+            logger.info("Connection closed.")
 
 if __name__ == "__main__":
-   try:
-       run_pipeline()   
-   except Exception as e:
-       logger.critical(f"Pipeline failed: {e} ")
-       send_alert(str(e))         
+    run_pipeline()

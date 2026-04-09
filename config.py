@@ -12,7 +12,12 @@ DB_CONFIG = {
     "password" :os.getenv("DB_PASSWORD")
 }
 ## business Settings 
-COINS =["BTC/USD","ETH/USD","USDT/USD","XRP/USD"]
+COINS =[
+    "BTC/USD", "ETH/USD", "USDT/USD", "XRP/USD", "BNB/USD", 
+    "USDC/USD", "SOL/USD", "TRX/USD", "DOGE/USD", "HYPE/USD", 
+    "LEO/USD", "ADA/USD", "BCH/USD", "LINK/USD", "XMR/USD", 
+    "ZEC/USD", "USDe/USD", "CC/USD", "DAI/USD", "XLM/USD"
+]
 BASE_URL="https://api.twelvedata.com/time_series"
 OUTPUT_SIZE=5000
 TIME_INTERVAL="1day"
